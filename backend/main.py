@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 
 
+
 app = FastAPI()
 
 app.add_middleware(
@@ -43,6 +44,10 @@ def test_post():
 
 class Utilisateur(BaseModel):
     nom: str
+    email: str
+    mot_de_passe: str
+
+class Connexion(BaseModel):
     email: str
     mot_de_passe: str
 
@@ -81,4 +86,42 @@ def creer_utilisateur(
         "id": nouvel_utilisateur.id,
         "nom": nouvel_utilisateur.nom,
         "email": nouvel_utilisateur.email
+    }
+    
+@app.post("/login")
+def connecter_utilisateur(
+    connexion: Connexion,
+    db: Session = Depends(obtenir_db)
+):
+    # 1. Rechercher l'utilisateur par son email
+    utilisateur = db.query(models.Utilisateur).filter(
+        models.Utilisateur.email == connexion.email
+    ).first()
+
+    # 2. Vérifier si l'utilisateur existe
+    if not utilisateur:
+        raise HTTPException(
+            status_code=401,
+            detail="Email ou mot de passe incorrect."
+        )
+
+    # 3. Vérifier le mot de passe
+    
+    mot_de_passe_valide = password_hash.verify(
+        connexion.mot_de_passe,
+        utilisateur.mot_de_passe
+)
+
+    if not mot_de_passe_valide:
+        raise HTTPException(
+            status_code=401,
+            detail="Email ou mot de passe incorrect."
+        )
+
+    # 4. Retourner les informations de l'utilisateur
+    return {
+        "message": "Connexion réussie !",
+        "id": utilisateur.id,
+        "nom": utilisateur.nom,
+        "email": utilisateur.email
     }

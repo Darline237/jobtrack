@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
+
 function Register() {
   
 async function handleSubmit(event) {
@@ -67,6 +69,7 @@ async function handleSubmit(event) {
       {success && <p>{success}</p>}
 
       <form onSubmit={handleSubmit}>
+        
 
       <label>Nom</label>
       <input type="text"
@@ -94,6 +97,10 @@ async function handleSubmit(event) {
       </button>
 
       </form>
+      <p>
+        Vous avez déjà un compte ?
+       <Link to="/login"> Se connecter </Link>
+      </p>
     </div>
 
   )
