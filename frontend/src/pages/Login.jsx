@@ -32,6 +32,9 @@ function Login() {
         throw new Error(data.detail || "Une erreur est survenue.")
       }
 
+      // Enregistrer le token JWT
+      localStorage.setItem("access_token", data.access_token)
+      
       navigate("/dashboard") 
 
     } catch (error) {
